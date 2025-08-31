@@ -1,0 +1,51 @@
+package in.webproject.moneyManager.service;
+
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import in.webproject.moneyManager.dto.ProfileDTO;
+import in.webproject.moneyManager.entity.ProfileEntity;
+import in.webproject.moneyManager.repository.ProfileRepository;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ProfileService {
+
+    private final ProfileRepository profileRepository;
+    public ProfileDTO registerProfile(ProfileDTO profileDTO){
+        ProfileEntity newProfile = toEntity(profileDTO);
+        newProfile.setActivationToken(UUID.randomUUID().toString());
+        newProfile = profileRepository.save(newProfile);
+
+        return toDto(newProfile);
+    }
+
+    public ProfileEntity toEntity(ProfileDTO profileDTO){
+        return ProfileEntity.builder()
+                .id(profileDTO.getId())
+                .fullName(profileDTO.getFullName())
+                .email(profileDTO.getEmail())
+                // .password(passwordEncoder.encode( profileDTO.getPassword()))
+                .password(profileDTO.getPassword())
+                .profileImageUrl(profileDTO.getProfileImageUrl())
+                .createdAt(profileDTO.getCreatedAt())
+                .updatedAt(profileDTO.getUpdatedAt())
+                .build();
+    }
+
+    public ProfileDTO toDto(ProfileEntity profileEntity){
+        return ProfileDTO.builder()
+                .id(profileEntity.getId())
+                .fullName(profileEntity.getFullName())
+                .email(profileEntity.getEmail())
+//                .password(profileEntity.getPassword())
+                .profileImageUrl(profileEntity.getProfileImageUrl())
+                .createdAt(profileEntity.getCreatedAt())
+                .updatedAt(profileEntity.getUpdatedAt())
+                .build();
+    }
+
+
+}
